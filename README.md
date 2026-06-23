@@ -1,0 +1,161 @@
+# StreamScout
+
+A lightweight Go web application that shows the best games to stream on **Twitch** based on viewer-to-streamer ratio and opportunity score.
+
+The goal is to help new or growing streamers find **low-competition, high-visibility categories**.
+
+---
+
+## Features
+
+* Fetches live categories from the **Twitch API**
+* Calculates an **opportunity score** per game
+* Detects **low competition ("Hot") games**
+* Best game suggestion
+* Language filtering & search
+* Sorting (name, viewers, streamers, score)
+* Server-side auto-refresh every 5 minutes
+* Graceful shutdown on SIGINT/SIGTERM
+
+---
+
+## Tech Stack
+
+* **Go (Golang)**
+* Standard library (`net/http`, `html/template`)
+* Twitch Helix API
+
+---
+
+## Project Structure
+
+```
+project/
+│
+├── main.go
+├── go.mod / go.sum
+├── Dockerfile
+├── docker-compose.yml
+├── .env
+│
+├── handlers/     — HTTP handlers (dashboard)
+├── models/       — Data structures
+├── services/     — Business logic (Twitch, Kick)
+├── templates/    — HTML templates (index)
+│
+├── utils/
+├── history.json
+└── README.md
+```
+
+---
+
+## Requirements
+
+* Go **1.25+**
+* Twitch Developer credentials
+
+---
+
+## Environment Variables
+
+Set the following variables before running:
+
+```
+TWITCH_CLIENT_ID=your_client_id
+TWITCH_CLIENT_SECRET=your_client_secret
+```
+
+You can place them in a `.env` file:
+
+```
+TWITCH_CLIENT_ID=xxxx
+TWITCH_CLIENT_SECRET=xxxx
+```
+
+---
+
+## Installation
+
+1. Clone the repository:
+
+```bash
+git clone https://github.com/your-username/stream-scout.git
+cd stream-scout
+```
+
+2. Install dependencies:
+
+```bash
+go mod tidy
+```
+
+3. Create a `.env` file with your Twitch credentials.
+
+4. Run the server:
+
+```bash
+go run main.go
+```
+
+---
+
+## Usage
+
+Open your browser and go to:
+
+```
+http://localhost:8080
+```
+
+---
+
+## Opportunity Score
+
+The score is calculated using:
+
+```
+Score = Viewers / Streamers
+```
+
+Higher score = better chance to get discovered.
+
+### Score Guide
+
+| Score | Meaning               |
+| ----- | --------------------- |
+| 80+   | Excellent opportunity |
+| 40–79 | Moderate opportunity  |
+| <40   | High competition      |
+
+---
+
+## Auto Refresh
+
+The server fetches fresh data from the Twitch API every **5 minutes** via a background goroutine. 
+The dashboard page also performs a client-side refresh to match. On shutdown (Ctrl+C or SIGTERM), 
+the server exits cleanly, stopping the refresh loop.
+
+---
+
+## Future Improvements
+
+* Historical trend charts
+* Real-time updates (WebSocket/SSE)
+* Alerts for hot categories (email, Discord)
+* Kick.com integration
+* Multi-platform comparison
+* Export / share opportunity lists
+* User registration & login with PostgreSQL (db/auth code exists but disabled)
+
+---
+
+## License
+
+MIT License.
+
+---
+
+## Author
+
+Built for streamers looking to grow faster on Twitch.

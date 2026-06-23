@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Twitch Opportunity Dashboard</title>
+    <meta http-equiv="refresh" content="300">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #0e0e10;
+            color: white;
+            text-align: center;
+        }
+
+        table {
+            margin: 30px auto;
+            border-collapse: collapse;
+            width: 85%;
+        }
+
+        th, td {
+            padding: 10px;
+            border-bottom: 1px solid #444;
+        }
+
+        th {
+            background: #9147ff;
+        }
+
+        th[data-sort] {
+            cursor: pointer;
+        }
+
+        tr:hover {
+            background: #1f1f23;
+        }
+
+        img {
+            height: 60px;
+        }
+
+        a {
+            color: white;
+            text-decoration: none;
+        }
+
+        .best {
+            background: #1f1f23;
+            padding: 20px;
+            margin: 20px auto;
+            width: 60%;
+            border-radius: 10px;
+        }
+
+        .score-good {
+            color: #00ff9d;
+            font-weight: bold;
+        }
+
+        .score-mid {
+            color: #ffd000;
+        }
+
+        .score-bad {
+            color: #ff4d4d;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>
+        <a href="/" style="text-decoration: none; color: inherit;">
+            Twitch Opportunity Dashboard
+        </a>
+    </h1>
+    <p style="color: #aaa; font-size: 14px;">
+    Last updated at {{.LastUpdated}}
+    </p>
+</header>
+
+{{if .Hot}}
+<div class="best" style="border: 2px solid #00ff9d;">
+    <h2>🔥 Low Competition Opportunities</h2>
+    {{range .Hot}}
+        <p>
+            <strong>{{.Name}}</strong>
+            — {{.Viewers}} viewers / {{.Streamers}} streamers
+            (Score: {{printf "%.1f" .Score}})
+        </p>
+    {{end}}
+</div>
+{{end}}
+
+{{if .Best}}
+<div class="best">
+    <h2>Best Game to Stream Now</h2>
+    <img src="{{.Best.Thumbnail}}">
+    <p><strong>{{.Best.Name}}</strong></p>
+    <p>Viewers: {{.Best.Viewers}} | Streamers: {{.Best.Streamers}}</p>
+    <p>Score: {{printf "%.1f" .Best.Score}}</p>
+</div>
+{{end}}
+
+<form method="get" style="margin:20px;">
+    Search:
+    <input type="text" name="search" placeholder="Search game..." value="{{.Search}}">
+
+    Language:
+    <select name="lang">
+        <option value="">All</option>
+        <option value="en" {{if eq .Lang "en"}}selected{{end}}>English</option>
+        <option value="fr" {{if eq .Lang "fr"}}selected{{end}}>French</option>
+        <option value="ar" {{if eq .Lang "ar"}}selected{{end}}>Arabic</option>
+        <option value="es" {{if eq .Lang "es"}}selected{{end}}>Spanish</option>
+    </select>
+
+    <input
+        type="number"
+        name="max_streamers"
+        placeholder="Max streamers"
+        value="{{if ne .MaxStreamers 0}}{{.MaxStreamers}}{{end}}"
+        min="1"
+    />
+
+    <button type="submit">Apply</button>
+</form>
+
+<table>
+    <thead>
+        <tr>
+            <th>Thumbnail</th>
+            <th data-sort="name">Game</th>
+            <th>Platform</th>
+            <th data-sort="viewers">Viewers</th>
+            <th data-sort="streamers">Streamers</th>
+            <th>Language</th>
+            <th>Trend</th>
+            <th data-sort="score">Opportunity Score</th>
+        </tr>
+    </thead>
+
+    <tbody>
+    {{range .TwitchGames}}
+        <tr {{if .IsHot}}style="background:#002b1f;"{{end}}>
+            <td><img src="{{.Thumbnail}}"></td>
+            <td class="name">
+                <a href="https://www.twitch.tv/directory/category/{{.Name | slug | urlquery}}" target="_blank">
+                    {{.Name}}
+                </a>
+            </td>
+            <td>{{.Platform}}</td>
+            <td class="viewers">{{.Viewers}}</td>
+            <td class="streamers">{{.Streamers}}</td>
+            <td>{{.MainLanguage}}</td>
+            <td>{{.Trend}}</td>
+            <td class="score">
+                {{if ge .Score 80.0}}
+                    <span class="score-good">{{printf "%.1f" .Score}}</span>
+                {{else if ge .Score 40.0}}
+                    <span class="score-mid">{{printf "%.1f" .Score}}</span>
+                {{else}}
+                    <span class="score-bad">{{printf "%.1f" .Score}}</span>
+                {{end}}
+            </td>
+        </tr>
+    {{else}}
+        <tr>
+            <td colspan="8">No games found</td>
+        </tr>
+    {{end}}
+    </tbody>
+</table>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const getCellValue = (tr, cls) =>
+        tr.querySelector("." + cls)?.innerText || "";
+
+    const comparer = (cls, asc) => (a, b) => {
+        let v1 = getCellValue(asc ? a : b, cls);
+        let v2 = getCellValue(asc ? b : a, cls);
+
+        if (cls === "viewers" || cls === "streamers" || cls === "score") {
+            return parseFloat(v1) - parseFloat(v2);
+        }
+
+        return v1.localeCompare(v2);
+    };
+
+    document.querySelectorAll("th[data-sort]").forEach(th => {
+        let asc = true;
+
+        th.addEventListener("click", () => {
+            const tbody = document.querySelector("tbody");
+            const rows = Array.from(tbody.querySelectorAll("tr"))
+                .filter(tr => tr.querySelector("td"));
+
+            rows.sort(comparer(th.dataset.sort, asc));
+            asc = !asc;
+
+            rows.forEach(tr => tbody.appendChild(tr));
+        });
+    });
+});
+</script>
+
+</body>
+</html>
