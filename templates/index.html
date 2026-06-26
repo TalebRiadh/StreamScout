@@ -2,203 +2,776 @@
 <html>
 <head>
     <meta charset="UTF-8">
-    <title>Twitch Opportunity Dashboard</title>
+    <title>StreamScout — Twitch Opportunity Dashboard</title>
     <meta http-equiv="refresh" content="300">
     <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
         body {
-            font-family: Arial, sans-serif;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
             background: #0e0e10;
-            color: white;
+            color: #efeff1;
+            min-height: 100vh;
+        }
+
+        a { color: #bf94ff; text-decoration: none; }
+        a:hover { color: #a970ff; }
+
+        /* ─── Navbar ─── */
+        nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 32px;
+            height: 64px;
+            background: #18181b;
+            border-bottom: 1px solid #2d2d30;
+        }
+
+        .nav-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-wrap {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            position: relative;
+        }
+
+        .logo-mag {
+            position: absolute;
+            width: 36px;
+            height: 36px;
+        }
+
+        .logo-mag circle {
+            fill: none;
+            stroke: #9147ff;
+            stroke-width: 2.8;
+        }
+
+        .logo-mag line {
+            stroke: #9147ff;
+            stroke-width: 2.8;
+            stroke-linecap: round;
+        }
+
+        .logo-twitch {
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .brand {
+            font-size: 20px;
+            font-weight: 700;
+            color: #efeff1;
+            letter-spacing: -0.3px;
+        }
+
+        .brand span {
+            color: #9147ff;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .user-avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 2px solid #9147ff;
+            object-fit: cover;
+        }
+
+        .user-name {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .live-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: #eb0400;
+            border-radius: 50%;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        .live-label {
+            color: #eb0400;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .offline-label {
+            color: #888;
+            font-size: 12px;
+        }
+
+        .btn-connect {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 18px;
+            background: #9147ff;
+            color: #fff;
+            font-size: 13px;
+            font-weight: 600;
+            border-radius: 6px;
+            transition: background 0.2s;
+        }
+
+        .btn-connect:hover {
+            background: #772ce8;
+            color: #fff;
+        }
+
+        .btn-logout {
+            padding: 5px 12px;
+            background: #3a3a3d;
+            color: #aaa;
+            font-size: 12px;
+            border-radius: 4px;
+            transition: 0.2s;
+        }
+
+        .btn-logout:hover {
+            background: #535356;
+            color: #fff;
+        }
+
+        /* ─── Banner Stats ─── */
+        .banner {
+            display: flex;
+            gap: 20px;
+            max-width: 1200px;
+            margin: 32px auto;
+            padding: 0 24px;
+        }
+
+        .banner-card {
+            flex: 1;
+            background: #1f1f23;
+            border: 1px solid #2d2d30;
+            border-radius: 12px;
+            padding: 24px 20px;
             text-align: center;
+            transition: border-color 0.2s;
+        }
+
+        .banner-card:hover {
+            border-color: #9147ff;
+        }
+
+        .banner-card .icon {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .banner-card h3 {
+            font-size: 13px;
+            color: #aaa;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            font-weight: 500;
+            margin-bottom: 6px;
+        }
+
+        .banner-card .value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .banner-card .value.green  { color: #00ff9d; }
+        .banner-card .value.purple { color: #bf94ff; }
+        .banner-card .sub {
+            font-size: 12px;
+            color: #888;
+            margin-top: 4px;
+        }
+
+        /* ─── Filters ─── */
+        .filters {
+            max-width: 1200px;
+            margin: 0 auto 24px;
+            padding: 0 24px;
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filters input,
+        .filters select {
+            background: #1f1f23;
+            border: 1px solid #3a3a3d;
+            color: #efeff1;
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-size: 13px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .filters input:focus,
+        .filters select:focus {
+            border-color: #9147ff;
+        }
+
+        .filters input::placeholder { color: #5a5a5e; }
+
+        .btn-filter {
+            padding: 8px 18px;
+            background: #9147ff;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-filter:hover { background: #772ce8; }
+
+        .last-updated {
+            margin-left: auto;
+            font-size: 12px;
+            color: #5a5a5e;
+        }
+
+        /* ─── Tags ─── */
+        .tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 500;
+            background: #2d2d30;
+            color: #aaa;
+            margin-right: 4px;
+        }
+
+        .tag-platform {
+            background: rgba(145, 71, 255, 0.2);
+            color: #bf94ff;
+        }
+
+        .tag-lang {
+            background: rgba(0, 255, 157, 0.1);
+            color: #00ff9d;
+        }
+
+        /* ─── Table ─── */
+        .table-wrap {
+            max-width: 1200px;
+            margin: 0 auto 48px;
+            padding: 0 24px;
+            overflow-x: auto;
         }
 
         table {
-            margin: 30px auto;
+            width: 100%;
             border-collapse: collapse;
-            width: 85%;
+            background: #18181b;
+            border-radius: 12px;
+            overflow: hidden;
         }
 
-        th, td {
-            padding: 10px;
-            border-bottom: 1px solid #444;
+        thead th {
+            background: #1f1f23;
+            padding: 14px 16px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: #888;
+            text-align: center;
+            border-bottom: 2px solid #2d2d30;
+            white-space: nowrap;
         }
 
-        th {
-            background: #9147ff;
+        thead th.sorted {
+            color: #bf94ff;
         }
 
-        th[data-sort] {
+        thead th[data-sort] {
             cursor: pointer;
+            user-select: none;
         }
 
-        tr:hover {
+        thead th[data-sort]:hover {
+            color: #bf94ff;
+        }
+
+        thead th:first-child {
+            text-align: center;
+            width: 50px;
+        }
+
+        thead th:nth-child(2) {
+            text-align: left;
+        }
+
+        tbody tr {
+            border-bottom: 1px solid #1f1f23;
+            transition: background 0.15s;
+        }
+
+        tbody tr:hover {
             background: #1f1f23;
         }
 
-        img {
-            height: 60px;
+        tbody tr.hot-row {
+            background: #0a2e1f;
         }
 
-        a {
-            color: white;
-            text-decoration: none;
+        tbody tr.hot-row:hover {
+            background: #0f3d2a;
         }
 
-        .best {
-            background: #1f1f23;
-            padding: 20px;
-            margin: 20px auto;
-            width: 60%;
-            border-radius: 10px;
+        tbody td {
+            padding: 12px 16px;
+            font-size: 14px;
+            vertical-align: middle;
+            text-align: center;
         }
 
-        .score-good {
+        tbody td:nth-child(2) {
+            text-align: left;
+        }
+
+        .col-num {
+            font-size: 18px;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            transition: color 0.2s;
+        }
+
+        .num-high { color: #00ff9d; }
+        .num-mid  { color: #ffd000; }
+        .num-low  { color: #ff4d4d; }
+
+        .game-cell {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .game-cell img {
+            width: 44px;
+            height: 58px;
+            border-radius: 6px;
+            object-fit: cover;
+        }
+
+        .game-cell .game-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .game-cell .game-name {
+            font-weight: 600;
+            color: #efeff1;
+            font-size: 14px;
+        }
+
+        .game-cell .game-name a {
+            color: #efeff1;
+        }
+
+        .game-cell .game-name a:hover {
+            color: #bf94ff;
+        }
+
+        .game-cell .game-tags {
+            margin-top: 4px;
+        }
+
+        .ratio-bar {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .ratio-bar .bar-track {
+            width: 72px;
+            height: 8px;
+            background: #2d2d30;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .ratio-bar .bar-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.3s;
+        }
+
+        .ratio-value {
+            font-size: 15px;
+            font-weight: 700;
+            min-width: 48px;
+            text-align: center;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .score-bar {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            justify-content: center;
+        }
+
+        .score-bar .bar-track {
+            width: 60px;
+            height: 6px;
+            background: #2d2d30;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .score-bar .bar-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.3s;
+        }
+
+        .score-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 700;
+            min-width: 48px;
+            text-align: center;
+        }
+
+        .score-high {
+            background: rgba(0, 255, 157, 0.15);
             color: #00ff9d;
-            font-weight: bold;
         }
 
         .score-mid {
+            background: rgba(255, 208, 0, 0.15);
             color: #ffd000;
         }
 
-        .score-bad {
+        .score-low {
+            background: rgba(255, 77, 77, 0.15);
             color: #ff4d4d;
+        }
+
+        td.num {
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .hot-tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 3px;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            background: rgba(0, 255, 157, 0.15);
+            color: #00ff9d;
+            margin-left: 8px;
+        }
+
+        /* ─── Streamer Info Panel ─── */
+        .streamer-panel {
+            max-width: 1200px;
+            margin: 0 auto 24px;
+            padding: 16px 24px;
+            background: linear-gradient(135deg, #1f1f23 0%, #18181b 100%);
+            border: 1px solid #2d2d30;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .streamer-panel img {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            border: 2px solid #9147ff;
+        }
+
+        .streamer-panel .sp-info h2 {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .streamer-panel .sp-stats {
+            display: flex;
+            gap: 20px;
+            margin-top: 4px;
+            font-size: 13px;
+            color: #aaa;
+        }
+
+        .streamer-panel .sp-stats strong {
+            color: #efeff1;
+        }
+
+        .streamer-panel .sp-live {
+            margin-left: auto;
+            text-align: right;
+        }
+
+        .streamer-panel .sp-live .live-title {
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        /* ─── Responsive ─── */
+        @media (max-width: 768px) {
+            nav { padding: 0 16px; }
+            .banner { flex-direction: column; }
+            .filters { flex-direction: column; align-items: stretch; }
+            .last-updated { margin-left: 0; text-align: right; }
+            .streamer-panel { flex-wrap: wrap; }
+            .streamer-panel .sp-live { margin-left: 0; text-align: left; }
         }
     </style>
 </head>
 <body>
 
-<header>
-    <h1>
-        <a href="/" style="text-decoration: none; color: inherit;">
-            Twitch Opportunity Dashboard
-        </a>
-    </h1>
-    <p style="color: #aaa; font-size: 14px;">
-    Last updated at {{.LastUpdated}}
-    </p>
-</header>
+<!-- ═══ Navbar ═══ -->
+<nav>
+    <div class="nav-left">
+        <div class="logo-wrap">
+            <svg class="logo-mag" viewBox="0 0 40 40" fill="none">
+                <circle cx="17" cy="17" r="11"/>
+                <line x1="25.5" y1="25.5" x2="35" y2="35"/>
+            </svg>
+            <svg class="logo-twitch" viewBox="0 0 16 16" fill="#9147ff">
+                <path d="M9.5 1.5H2.5v11h3v2h2l2-2h2.5l3.5-3.5V1.5h-6zm3 7.5L11 10.5H8.5l-1.5 1.5v-1.5H5V3h7.5v6z"/>
+            </svg>
+        </div>
+        <span class="brand">Stream<span>Scout</span></span>
+    </div>
 
-{{if .Hot}}
-<div class="best" style="border: 2px solid #00ff9d;">
-    <h2>🔥 Low Competition Opportunities</h2>
-    {{range .Hot}}
-        <p>
-            <strong>{{.Name}}</strong>
-            — {{.Viewers}} viewers / {{.Streamers}} streamers
-            (Score: {{printf "%.1f" .Score}})
-        </p>
+    <div class="nav-right">
+        {{if .ConnectedUser}}
+            <a href="https://www.twitch.tv/{{.ConnectedUser.Login}}" target="_blank">
+                <img class="user-avatar" src="{{.ConnectedUser.ProfileImageURL}}" alt="{{.ConnectedUser.DisplayName}}">
+            </a>
+            <span class="user-name">{{.ConnectedUser.DisplayName}}</span>
+            {{if .ConnectedUser.IsLive}}
+                <span class="live-dot"></span>
+                <span class="live-label">LIVE</span>
+            {{else}}
+                <span class="offline-label">Offline</span>
+            {{end}}
+            <a href="/auth/logout" class="btn-logout">Logout</a>
+        {{else}}
+            <a href="/auth/twitch/login" class="btn-connect">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="#fff">
+                    <path d="M9.5 1.5H2.5v11h3v2h2l2-2h2.5l3.5-3.5V1.5h-6zm3 7.5L11 10.5H8.5l-1.5 1.5v-1.5H5V3h7.5v6z"/>
+                </svg>
+                Connect with Twitch
+            </a>
+        {{end}}
+    </div>
+</nav>
+
+<!-- ═══ Connected Streamer Panel ═══ -->
+{{if .ConnectedUser}}
+<div class="streamer-panel" style="margin-top: 24px;">
+    <img src="{{.ConnectedUser.ProfileImageURL}}" alt="">
+    <div class="sp-info">
+        <h2>{{.ConnectedUser.DisplayName}}</h2>
+        <div class="sp-stats">
+            <span>Followers <strong>{{.ConnectedUser.Followers}}</strong></span>
+            <span>Total Views <strong>{{.ConnectedUser.ViewCount}}</strong></span>
+        </div>
+    </div>
+    {{if .ConnectedUser.IsLive}}
+    <div class="sp-live">
+        <span class="live-dot" style="vertical-align: middle;"></span>
+        <span class="live-label" style="vertical-align: middle; margin-left: 4px;">LIVE</span>
+        <div class="live-title" style="margin-top: 4px;">{{.ConnectedUser.StreamTitle}}</div>
+        <div style="font-size: 12px; color: #888;">
+            {{.ConnectedUser.StreamGameName}} · {{.ConnectedUser.StreamViewers}} viewers
+        </div>
+    </div>
     {{end}}
 </div>
 {{end}}
 
-{{if .Best}}
-<div class="best">
-    <h2>Best Game to Stream Now</h2>
-    <img src="{{.Best.Thumbnail}}">
-    <p><strong>{{.Best.Name}}</strong></p>
-    <p>Viewers: {{.Best.Viewers}} | Streamers: {{.Best.Streamers}}</p>
-    <p>Score: {{printf "%.1f" .Best.Score}}</p>
+<!-- ═══ Banner Stats ═══ -->
+<div class="banner">
+    <div class="banner-card">
+        <div class="icon">📊</div>
+        <h3>Viewer-to-Streamer Ratio</h3>
+        {{if .Best}}
+            <div class="value green">{{printf "%.1f" .Best.Score}}</div>
+            <div class="sub">Highest: {{.Best.Name}}</div>
+        {{else}}
+            <div class="value green">—</div>
+            <div class="sub">No data available</div>
+        {{end}}
+    </div>
+    <div class="banner-card">
+        <div class="icon">🏆</div>
+        <h3>Top Opportunity Score</h3>
+        {{if .Best}}
+            <div class="value purple">{{printf "%.1f" .Best.Score}}</div>
+            <div class="sub">{{.Best.Name}}</div>
+        {{else}}
+            <div class="value purple">—</div>
+            <div class="sub">No data available</div>
+        {{end}}
+    </div>
+    <div class="banner-card">
+        <div class="icon">🔥</div>
+        <h3>Low Competition</h3>
+        <div class="value green">{{.HotCount}}</div>
+        <div class="sub">Categories with high potential</div>
+    </div>
 </div>
-{{end}}
 
-<form method="get" style="margin:20px;">
-    Search:
+<!-- ═══ Filters ═══ -->
+<form class="filters" method="get">
     <input type="text" name="search" placeholder="Search game..." value="{{.Search}}">
-
-    Language:
     <select name="lang">
-        <option value="">All</option>
+        <option value="">All Languages</option>
         <option value="en" {{if eq .Lang "en"}}selected{{end}}>English</option>
         <option value="fr" {{if eq .Lang "fr"}}selected{{end}}>French</option>
         <option value="ar" {{if eq .Lang "ar"}}selected{{end}}>Arabic</option>
         <option value="es" {{if eq .Lang "es"}}selected{{end}}>Spanish</option>
     </select>
-
-    <input
-        type="number"
-        name="max_streamers"
-        placeholder="Max streamers"
-        value="{{if ne .MaxStreamers 0}}{{.MaxStreamers}}{{end}}"
-        min="1"
-    />
-
-    <button type="submit">Apply</button>
+    <input type="number" name="max_streamers" placeholder="Max streamers" value="{{if ne .MaxStreamers 0}}{{.MaxStreamers}}{{end}}" min="1" style="width:130px;">
+    <button class="btn-filter" type="submit">Apply</button>
+    <span class="last-updated">Updated {{.LastUpdated}}</span>
 </form>
 
-<table>
-    <thead>
-        <tr>
-            <th>Thumbnail</th>
-            <th data-sort="name">Game</th>
-            <th>Platform</th>
-            <th data-sort="viewers">Viewers</th>
-            <th data-sort="streamers">Streamers</th>
-            <th>Language</th>
-            <th>Trend</th>
-            <th data-sort="score">Opportunity Score</th>
-        </tr>
-    </thead>
+<!-- ═══ Table ═══ -->
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th data-sort="name">Game</th>
+                <th data-sort="score">Viewer-to-Streamer Ratio</th>
+                <th>Opportunity Score</th>
+                <th data-sort="viewers">Viewers</th>
+                <th data-sort="streamers">Streamers</th>
+            </tr>
+        </thead>
+        <tbody>
+        {{range $i, $g := .TwitchGames}}
+            <tr{{if $g.IsHot}} class="hot-row"{{end}}>
+                <td class="col-num {{if ge $g.Score 80.0}}num-high{{else if ge $g.Score 40.0}}num-mid{{else}}num-low{{end}}">{{inc $i}}</td>
+                <td>
+                    <div class="game-cell">
+                        <img src="{{$g.Thumbnail}}" alt="{{$g.Name}}" loading="lazy">
+                        <div class="game-info">
+                            <span class="game-name">
+                                <a href="https://www.twitch.tv/directory/category/{{$g.Name | slug | urlquery}}" target="_blank">
+                                    {{$g.Name}}
+                                </a>
+                                {{if $g.IsHot}}<span class="hot-tag">Hot</span>{{end}}
+                            </span>
+                            <div class="game-tags">
+                                {{range $g.Categories}}<span class="tag tag-platform">{{.}}</span>{{end}}
+                            </div>
+                        </div>
+                    </div>
+                </td>
+                <td>
+                    <div class="ratio-bar">
+                        <div class="bar-track">
+                            <div class="bar-fill" style="width:{{if ge $g.Score 100.0}}100{{else}}{{printf "%.0f" $g.Score}}{{end}}%;
+                                {{- if ge $g.Score 80.0}}background:#00ff9d
+                                {{- else if ge $g.Score 40.0}}background:#ffd000
+                                {{- else}}background:#ff4d4d{{end}}">
+                            </div>
+                        </div>
+                        <span class="ratio-value {{if ge $g.Score 80.0}}num-high{{else if ge $g.Score 40.0}}num-mid{{else}}num-low{{end}}">{{printf "%.1f" $g.Score}}</span>
+                    </div>
+                </td>
+                <td>
+                    <span class="score-badge
+                        {{- if ge $g.Score 80.0}} score-high
+                        {{- else if ge $g.Score 40.0}} score-mid
+                        {{- else}} score-low{{end}}">
+                        {{printf "%.0f" $g.Score}}
+                    </span>
+                </td>
+                <td class="num">{{$g.Viewers}}</td>
+                <td class="num">{{$g.Streamers}}</td>
+            </tr>
+        {{else}}
+            <tr>
+                <td colspan="6" style="text-align:center; padding:40px; color:#888;">No games found matching your filters</td>
+            </tr>
+        {{end}}
+        </tbody>
+    </table>
+</div>
 
-    <tbody>
-    {{range .TwitchGames}}
-        <tr {{if .IsHot}}style="background:#002b1f;"{{end}}>
-            <td><img src="{{.Thumbnail}}"></td>
-            <td class="name">
-                <a href="https://www.twitch.tv/directory/category/{{.Name | slug | urlquery}}" target="_blank">
-                    {{.Name}}
-                </a>
-            </td>
-            <td>{{.Platform}}</td>
-            <td class="viewers">{{.Viewers}}</td>
-            <td class="streamers">{{.Streamers}}</td>
-            <td>{{.MainLanguage}}</td>
-            <td>{{.Trend}}</td>
-            <td class="score">
-                {{if ge .Score 80.0}}
-                    <span class="score-good">{{printf "%.1f" .Score}}</span>
-                {{else if ge .Score 40.0}}
-                    <span class="score-mid">{{printf "%.1f" .Score}}</span>
-                {{else}}
-                    <span class="score-bad">{{printf "%.1f" .Score}}</span>
-                {{end}}
-            </td>
-        </tr>
-    {{else}}
-        <tr>
-            <td colspan="8">No games found</td>
-        </tr>
-    {{end}}
-    </tbody>
-</table>
-
+<!-- ═══ JS: Client-side sorting ═══ -->
 <script>
 document.addEventListener("DOMContentLoaded", function () {
-
     const getCellValue = (tr, cls) =>
-        tr.querySelector("." + cls)?.innerText || "";
+        tr.querySelector("." + cls)?.innerText.replace(/,/g, "") || "0";
 
     const comparer = (cls, asc) => (a, b) => {
         let v1 = getCellValue(asc ? a : b, cls);
         let v2 = getCellValue(asc ? b : a, cls);
 
-        if (cls === "viewers" || cls === "streamers" || cls === "score") {
+        if (cls === "num" || cls === "col-num") {
             return parseFloat(v1) - parseFloat(v2);
         }
-
-        return v1.localeCompare(v2);
+        return isNaN(v1 - v2) ? v1.localeCompare(v2) : parseFloat(v1) - parseFloat(v2);
     };
 
     document.querySelectorAll("th[data-sort]").forEach(th => {
-        let asc = true;
+        let asc = false;
 
         th.addEventListener("click", () => {
             const tbody = document.querySelector("tbody");
             const rows = Array.from(tbody.querySelectorAll("tr"))
                 .filter(tr => tr.querySelector("td"));
 
-            rows.sort(comparer(th.dataset.sort, asc));
+            const clsMap = {
+                "name": "game-name",
+                "viewers": "num",
+                "streamers": "num",
+                "score": "num"
+            };
+
+            rows.sort(comparer(clsMap[th.dataset.sort] || th.dataset.sort, asc));
             asc = !asc;
+
+            document.querySelectorAll("th.sorted").forEach(h => h.classList.remove("sorted"));
+            th.classList.add("sorted");
 
             rows.forEach(tr => tbody.appendChild(tr));
         });

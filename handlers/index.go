@@ -19,6 +19,7 @@ var (
 		template.New("index.html").
 			Funcs(template.FuncMap{
 				"slug": GameNameString,
+				"inc":  func(i int) int { return i + 1 },
 			}).
 			ParseFiles("templates/index.html"),
 	)
@@ -121,15 +122,17 @@ func IndexHandler(w http.ResponseWriter, r *http.Request) {
 	now := time.Now().Format("15:04:05")
 
 	data := models.PageData{
-		TwitchGames:  games,
-		Best:         best,
-		Hot:          hotGames,
-		Sort:         sortField,
-		Order:        order,
-		Search:       search,
-		MaxStreamers: maxStreamers,
-		Lang:         langFilter,
-		LastUpdated:  now,
+		TwitchGames:   games,
+		Best:          best,
+		Hot:           hotGames,
+		HotCount:      len(hotGames),
+		Sort:          sortField,
+		Order:         order,
+		Search:        search,
+		MaxStreamers:  maxStreamers,
+		Lang:          langFilter,
+		LastUpdated:   now,
+		ConnectedUser: getSession(r),
 	}
 	Tmpl.Execute(w, data)
 }

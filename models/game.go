@@ -22,7 +22,12 @@ type GamesResponse struct {
 type Stream struct {
 	ViewerCount int    `json:"viewer_count"`
 	GameID      string `json:"game_id"`
+	GameName    string `json:"game_name"`
 	Language    string `json:"language"`
+	Title       string `json:"title"`
+	Type        string `json:"type"`
+	StartedAt   string `json:"started_at"`
+	UserName    string `json:"user_name"`
 }
 
 type StreamsResponse struct {
@@ -32,6 +37,8 @@ type StreamsResponse struct {
 type GameResult struct {
 	ID 		     string
 	Name         string
+	Category     string
+	Categories   []string
 	Viewers      int
 	Streamers    int
 	Score        float64
@@ -43,13 +50,15 @@ type GameResult struct {
 }
 
 type PageData struct {
-	TwitchGames  []GameResult
-	Best         *GameResult
-	Hot          []GameResult
-	Sort         string
-	Order        string
-	Search 		 string
-	MaxStreamers int
-	Lang 		 string
-	LastUpdated  string
+	TwitchGames   []GameResult
+	Best          *GameResult
+	Hot           []GameResult
+	HotCount      int
+	Sort          string
+	Order         string
+	Search        string
+	MaxStreamers  int
+	Lang          string
+	LastUpdated   string
+	ConnectedUser *TwitchUser
 }

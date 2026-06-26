@@ -22,8 +22,13 @@ func main() {
 	// .env.local is optional — overrides for local dev / Docker (env_file)
 	_ = godotenv.Overload(".env.local")
 
+	services.LoadCategories("categories.json")
+
 	// Routes
 	http.HandleFunc("/", handlers.IndexHandler)
+	http.HandleFunc("/auth/twitch/login", handlers.TwitchLoginHandler)
+	http.HandleFunc("/auth/twitch/callback", handlers.TwitchCallbackHandler)
+	http.HandleFunc("/auth/logout", handlers.LogoutHandler)
 
 	// Fetch data on startup so the page isn't empty on first load
 	services.FetchData()

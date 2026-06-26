@@ -18,8 +18,8 @@ import (
 
 const historyFile = "history.json"
 
-var CLIENT_ID = os.Getenv("TWITCH_CLIENT_ID")
-var CLIENT_SECRET = os.Getenv("TWITCH_CLIENT_SECRET")
+func twitchClientID() string     { return os.Getenv("TWITCH_CLIENT_ID") }
+func twitchClientSecret() string { return os.Getenv("TWITCH_CLIENT_SECRET") }
 
 type OAuthResponse struct {
 	AccessToken string `json:"access_token"`
@@ -40,8 +40,8 @@ type TwitchResponse struct {
 
 func getAccessToken() (string, error) {
 	form := url.Values{}
-	form.Add("client_id", CLIENT_ID)
-	form.Add("client_secret", CLIENT_SECRET)
+	form.Add("client_id", twitchClientID())
+	form.Add("client_secret", twitchClientSecret())
 	form.Add("grant_type", "client_credentials")
 
 	resp, err := http.PostForm("https://id.twitch.tv/oauth2/token", form)
@@ -65,7 +65,7 @@ func fetchStreams(token string) ([]models.Stream, error) {
 		nil,
 	)
 
-	req.Header.Set("Client-ID", CLIENT_ID)
+	req.Header.Set("Client-ID", twitchClientID())
 	req.Header.Set("Authorization", "Bearer "+token)
 
 	client := &http.Client{}
@@ -103,7 +103,7 @@ func loadHistory() map[string]int {
 func getStreamsForGame(token, gameID string) ([]models.Stream, error) {
 	url := "https://api.twitch.tv/helix/streams?game_id=" + gameID + "&first=100"
 	req, _ := http.NewRequest("GET", url, nil)
-	req.Header.Set("Client-ID", CLIENT_ID)
+	req.Header.Set("Client-ID", twitchClientID())
 	req.Header.Set("Authorization", "Bearer "+token)
 
 	resp, err := http.DefaultClient.Do(req)
@@ -182,8 +182,12 @@ func FetchData() {
 			}
 		}
 
+		genres := GetGenres(game.Name)
+
 		newResults = append(newResults, models.GameResult{
 			Name:         game.Name,
+			Category:     strings.Join(genres, ", "),
+			Categories:   genres,
 			Viewers:      totalViewers,
 			Streamers:    streamerCount,
 			Score:        score,
@@ -193,6 +197,22 @@ func FetchData() {
 			Trend:        trend,
 			Platform:     "Twitch",
 		})
+	}
+
+	// Enrich missing categories via RAWG API
+	gameNames := make([]string, len(newResults))
+	for i, r := range newResults {
+		gameNames[i] = r.Name
+	}
+	enrichCategories(gameNames)
+
+	// Re-populate categories from enriched data
+	for i := range newResults {
+		genres := GetGenres(newResults[i].Name)
+		if len(genres) > 0 {
+			newResults[i].Category = strings.Join(genres, ", ")
+			newResults[i].Categories = genres
+		}
 	}
 
 	// --- Update results ---
@@ -212,7 +232,7 @@ func FetchTwitchGame(name string) (*models.GameResult, error) {
 
 	url := fmt.Sprintf("https://api.twitch.tv/helix/games?name=%s", name)
 	req, _ := http.NewRequest("GET", url, nil)
-	req.Header.Set("Client-ID", CLIENT_ID)
+	req.Header.Set("Client-ID", twitchClientID())
 	req.Header.Set("Authorization", "Bearer "+token)
 
 	resp, err := http.DefaultClient.Do(req)
@@ -228,10 +248,14 @@ func FetchTwitchGame(name string) (*models.GameResult, error) {
 	}
 
 	g := tr.Data[0]
+	genres := GetGenres(g.Name)
+
 	return &models.GameResult{
 		ID:           g.ID,     // store the game ID
 		Name:         g.Name,
-    	Thumbnail:    replaceSize(g.BoxArt, "144", "192"),
+		Category:     strings.Join(genres, ", "),
+		Categories:   genres,
+		Thumbnail:    replaceSize(g.BoxArt, "144", "192"),
 		Viewers:      0,
 		Streamers:    0,
 		MainLanguage: "en",
@@ -301,7 +325,7 @@ func replaceSize(url, w, h string) string {
 func getTopGames(token string) ([]models.Game, error) {
 
 	req, _ := http.NewRequest("GET", "https://api.twitch.tv/helix/games/top?first=50", nil)
-	req.Header.Set("Client-ID", CLIENT_ID)
+	req.Header.Set("Client-ID", twitchClientID())
 	req.Header.Set("Authorization", "Bearer "+token)
 
 	resp, err := http.DefaultClient.Do(req)
