@@ -1,7 +1,7 @@
 # StreamScout
 ![banner.png](img/banner.png)
 
-A lightweight Go web application that shows the best games to stream on **Twitch** based on viewer-to-streamer ratio and opportunity score.
+A lightweight Go web application + browser extension that shows the best games to stream on **Twitch** based on viewer-to-streamer ratio and opportunity score.
 
 The goal is to help new or growing streamers find **low-competition, high-visibility categories**.
 
@@ -16,6 +16,7 @@ The goal is to help new or growing streamers find **low-competition, high-visibi
 * Language filtering & search
 * Sorting (name, viewers, streamers, score)
 * Server-side auto-refresh every 5 minutes
+* **Browser extension** — Top 3 games with thumbnails, score, and live updates via SSE
 * Game categories fetched from **IGDB** (Twitch's game database)
 * **Connect with Twitch** — OAuth login to view your channel info
 * Streamer dashboard: followers, total views, live status
@@ -28,6 +29,8 @@ The goal is to help new or growing streamers find **low-competition, high-visibi
 * **Go (Golang)**
 * Standard library (`net/http`, `html/template`)
 * Twitch Helix API + IGDB API
+* **Browser Extension** — Chrome Manifest V3
+* **Server-Sent Events** — Real-time push to extension
 
 ---
 
@@ -40,12 +43,23 @@ project/
 ├── go.mod / go.sum
 ├── Dockerfile
 ├── docker-compose.yml
-├── .env / .env.local
+├── .env / .env.example
 ├── categories.json      — Game categories lookup (fallback)
 ├── history.json          — Viewer count history for trends
 │
+├── assets/
+│   └── StreamScout.svg   — Logo (used in extension icons)
+│
+├── extension/            — Chrome browser extension
+│   ├── manifest.json
+│   ├── popup.html        — Top 3 popup UI
+│   ├── popup.js          — Fetch + SSE refresh
+│   ├── styles.css
+│   └── icons/            — icon16/48/128 (StreamScout logo)
+│
 ├── handlers/
 │   ├── index.go          — Dashboard handler
+│   ├── api.go            — /api/top-games JSON + SSE stream
 │   └── twitch_auth.go    — Twitch OAuth login/callback + sessions
 │
 ├── models/
@@ -56,10 +70,11 @@ project/
 │   ├── twitch.go         — Twitch API client, data fetching, scoring
 │   ├── twitch_auth.go    — OAuth token exchange, user/stream API
 │   ├── categories.go     — Game category lookup (local + IGDB)
-│   └── rawg.go           — IGDB genre fetcher
+│   ├── rawg.go           — IGDB genre fetcher
+│   └── broadcaster.go    — SSE pub/sub for live updates
 │
 ├── templates/
-│   └── index.html        — Dashboard with new design
+│   └── index.html        — Dashboard
 │
 ├── utils/
 │   └── history.go        — Load/save history helpers
@@ -85,7 +100,7 @@ project/
 | `TWITCH_CLIENT_SECRET` | Twitch app client secret |
 | `TWITCH_REDIRECT_URL` | OAuth callback URL (e.g. `http://localhost:8080/auth/twitch/callback`) |
 
-Set them in `.env` (shared) or `.env.local` (gitignored, for secrets):
+Set them in `.env` (shared):
 
 ```
 TWITCH_CLIENT_ID=your_client_id
@@ -139,6 +154,26 @@ Click **"Connect with Twitch"** in the top-right corner to log in with your Twit
 
 ---
 
+## Browser Extension
+
+The Chrome extension shows the **Top 3 games by opportunity score** directly from your toolbar.
+
+### Features
+
+- Displays game thumbnail, name, opportunity score, viewers, and streamers
+- Uses the StreamScout logo as the extension icon
+- **Live updates** via SSE — refreshes automatically when the server fetches new data
+- Links to the full dashboard
+
+### Install (dev mode)
+
+1. Open `chrome://extensions`
+2. Enable **Developer mode**
+3. Click **Load unpacked** and select the `extension/` folder
+4. The **StreamScout** extension will appear in your toolbar
+
+---
+
 ## Opportunity Score
 
 ```
@@ -167,14 +202,15 @@ A local `categories.json` file serves as a fallback cache for common games.
 
 ## Auto Refresh
 
-The server fetches fresh data from the Twitch API every **5 minutes** via a background goroutine. The dashboard page also performs a client-side refresh to match. On shutdown (Ctrl+C or SIGTERM), the server exits cleanly, stopping the refresh loop.
+The server fetches fresh data from the Twitch API every **5 minutes** via a background goroutine. The dashboard page also performs a client-side refresh to match.
+
+The **extension** receives live updates via a **Server-Sent Events** endpoint (`/api/top-games/stream`) that pushes a `refresh` event whenever new data is available. On shutdown (Ctrl+C or SIGTERM), the server exits cleanly, stopping the refresh loop.
 
 ---
 
 ## Future Improvements
 
 * Historical trend charts
-* Real-time updates (WebSocket/SSE)
 * Alerts for hot categories (email, Discord)
 * Kick.com integration
 * Multi-platform comparison

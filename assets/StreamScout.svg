@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <defs>
+    <linearGradient id="magGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#B27BFF" />
+      <stop offset="100%" stop-color="#5F16D4" />
+    </linearGradient>
+    
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1F1F23" />
+      <stop offset="100%" stop-color="#0E0E10" />
+    </linearGradient>
+  </defs>
+
+  <line x1="175" y1="325" x2="90" y2="410" stroke="url(#magGrad)" stroke-width="55" stroke-linecap="round" />
+
+  <circle cx="280" cy="220" r="125" fill="url(#bgGrad)" />
+
+  <circle cx="280" cy="220" r="125" fill="none" stroke="url(#magGrad)" stroke-width="40" />
+
+  <g transform="translate(208, 148) scale(1.7)">
+    <path d="M 17 0 L 0 17 L 0 85 L 21 85 L 21 106 L 38 85 L 59 85 L 85 59 L 85 0 Z" fill="#FFFFFF" />
+    <rect x="40" y="22" width="9" height="28" fill="#0E0E10" />
+    <rect x="62" y="22" width="9" height="28" fill="#0E0E10" />
+  </g>
+</svg>

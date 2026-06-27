@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StreamScout - Top 3</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="header">
+    <svg viewBox="0 0 512 512" width="22" height="22">
+      <defs>
+        <linearGradient id="mg" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#B27BFF"/>
+          <stop offset="100%" stop-color="#5F16D4"/>
+        </linearGradient>
+      </defs>
+      <line x1="175" y1="325" x2="90" y2="410" stroke="url(#mg)" stroke-width="55" stroke-linecap="round"/>
+      <circle cx="280" cy="220" r="125" fill="#18181b"/>
+      <circle cx="280" cy="220" r="125" fill="none" stroke="url(#mg)" stroke-width="40"/>
+      <g transform="translate(208,148) scale(1.7)">
+        <path d="M17 0L0 17V85H21V106L38 85H59L85 59V0Z" fill="white"/>
+        <rect x="40" y="22" width="9" height="28" fill="#18181b"/>
+        <rect x="62" y="22" width="9" height="28" fill="#18181b"/>
+      </g>
+    </svg>
+    <span class="brand">StreamScout</span>
+    <span class="badge">Top 3</span>
+  </div>
+
+  <div id="loading" class="msg">Loading...</div>
+  <div id="error" class="msg hidden">Connection error</div>
+
+  <table id="table" class="hidden">
+    <thead>
+      <tr>
+        <th class="col-thumb"></th>
+        <th class="col-name">Game</th>
+        <th class="col-num">Score</th>
+        <th class="col-num">Viewers</th>
+        <th class="col-num">Streams</th>
+      </tr>
+    </thead>
+    <tbody id="tbody"></tbody>
+  </table>
+
+  <a href="http://localhost:8080" class="link" target="_blank">View all on StreamScout →</a>
+  <div class="footer" id="refresh-info"></div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

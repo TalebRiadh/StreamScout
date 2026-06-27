@@ -222,6 +222,7 @@ func FetchData() {
 
 	log.Println("Total games found:", len(newResults))
 	saveHistory(newResults)
+	DataUpdated.Notify()
 }
 
 func FetchTwitchGame(name string) (*models.GameResult, error) {

@@ -16,7 +16,7 @@ WORKDIR /app
 
 COPY --from=builder /app/stream-scout .
 COPY --from=builder /app/.env .
-COPY --from=builder /app/.env.local .
+COPY assets ./assets
 COPY templates ./templates
 
 EXPOSE 8080

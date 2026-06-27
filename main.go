@@ -19,13 +19,16 @@ func main() {
 	if err := godotenv.Load(".env"); err != nil {
 		log.Fatalf("Failed to load .env: %v", err)
 	}
-	// .env.local is optional — overrides for local dev / Docker (env_file)
-	_ = godotenv.Overload(".env.local")
 
 	services.LoadCategories("categories.json")
 
+	// Static files
+	http.Handle("/assets/", http.StripPrefix("/assets/", http.FileServer(http.Dir("assets"))))
+
 	// Routes
 	http.HandleFunc("/", handlers.IndexHandler)
+	http.HandleFunc("/api/top-games", handlers.TopGamesHandler)
+	http.HandleFunc("/api/top-games/stream", handlers.TopGamesStreamHandler)
 	http.HandleFunc("/auth/twitch/login", handlers.TwitchLoginHandler)
 	http.HandleFunc("/auth/twitch/callback", handlers.TwitchCallbackHandler)
 	http.HandleFunc("/auth/logout", handlers.LogoutHandler)
